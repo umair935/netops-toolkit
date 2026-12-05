@@ -73,7 +73,8 @@ def vlan_text(r: VlanReport) -> str:
     if r.used_not_defined:
         out.append(f"Used on ports but not defined: {', '.join(map(str, r.used_not_defined))}")
     if r.defined_not_used:
-        out.append(f"Defined but not assigned to any port or listed on a trunk: {', '.join(map(str, r.defined_not_used))}")
+        unused = ", ".join(map(str, r.defined_not_used))
+        out.append(f"Defined but not assigned to any port or listed on a trunk: {unused}")
     if r.trunks_allowing_all:
         out.append(f"Trunks allowing all VLANs: {', '.join(r.trunks_allowing_all)}")
     if r.svi_without_vlan:
