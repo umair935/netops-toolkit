@@ -10,7 +10,7 @@ from .vlans import VlanReport
 
 def _table(headers: list[str], rows: list[list[str]]) -> str:
     if rows:
-        widths = [max(len(str(x)) for x in col) for col in zip(headers, *rows)]
+        widths = [max(len(str(x)) for x in col) for col in zip(headers, *rows, strict=True)]
     else:
         widths = [len(h) for h in headers]
     fmt = "  ".join(f"{{:<{w}}}" for w in widths)
