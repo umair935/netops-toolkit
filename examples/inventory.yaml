@@ -1,0 +1,9 @@
+# Credentials are read from environment variables, never stored here.
+devices:
+  - name: amin-core
+    host: 10.10.99.2
+    device_type: cisco_ios
+  - name: labs-sw1
+    host: 10.10.99.30
+    device_type: cisco_ios
+    secret_env: NETOPS_ENABLE_SECRET
