@@ -70,7 +70,11 @@ class TestAudit:
 
     def test_duplicate_rule_ids(self, tmp_path):
         f = tmp_path / "r.yaml"
-        f.write_text("rules:\n- {id: A, title: t, severity: low, require: x}\n- {id: A, title: t, severity: low, require: y}\n")
+        f.write_text(
+            "rules:\n"
+            "- {id: A, title: t, severity: low, require: x}\n"
+            "- {id: A, title: t, severity: low, require: y}\n"
+        )
         with pytest.raises(ValueError, match="duplicate"):
             load_rules(f)
 
@@ -92,7 +96,10 @@ class TestVlans:
 
 class TestBackup:
     def test_clean_strips_volatile_lines(self):
-        raw = "Building configuration...\n\nCurrent configuration : 1234 bytes\n! Last configuration change at 10:00\nhostname R1\n"
+        raw = (
+            "Building configuration...\n\nCurrent configuration : 1234 bytes\n"
+            "! Last configuration change at 10:00\nhostname R1\n"
+        )
         assert clean(raw) == "hostname R1\n"
 
     def test_saves_only_when_changed(self, tmp_path):
