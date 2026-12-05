@@ -1,0 +1,112 @@
+# Baseline hardening checks for Cisco IOS switches and routers.
+# Each rule uses exactly one of:
+#   require / forbid          regex that must / must not match a top-level line
+#   block + require_child     every block matching `block` must contain a child line
+#   interfaces + *_child      same, for up interfaces of a kind: access, trunk or physical
+#   check                     a built-in check: unused_ports_shut, trunks_restrict_vlans,
+#                             no_access_ports_in_vlan1, enable_secret_type
+
+rules:
+  - id: AUTH-01
+    title: Enable password is stored as a secret, not in plain text
+    severity: critical
+    forbid: '^enable password'
+    fix: Replace with "enable algorithm-type scrypt secret <password>".
+
+  - id: AUTH-02
+    title: Enable secret uses a strong hash (type 8 or 9)
+    severity: high
+    check: enable_secret_type
+    fix: Re-enter the secret with "enable algorithm-type scrypt secret".
+
+  - id: AUTH-03
+    title: Plain-text passwords are encrypted in the config
+    severity: medium
+    require: '^service password-encryption$'
+
+  - id: MGMT-01
+    title: SSH version 2 is enforced
+    severity: high
+    require: '^ip ssh version 2$'
+
+  - id: MGMT-02
+    title: HTTP management server is disabled
+    severity: high
+    forbid: '^ip http server$'
+
+  - id: VTY-01
+    title: Remote login accepts SSH only
+    severity: critical
+    block: '^line vty'
+    require_child: '^transport input ssh$'
+
+  - id: VTY-02
+    title: Remote sessions time out when idle
+    severity: medium
+    block: '^line vty'
+    require_child: '^exec-timeout [1-9]'
+
+  - id: VTY-03
+    title: Remote login is limited by an access list
+    severity: medium
+    block: '^line vty'
+    require_child: '^access-class \S+ in'
+
+  - id: CON-01
+    title: Console requires a login
+    severity: medium
+    block: '^line con'
+    require_child: '^login'
+
+  - id: LOG-01
+    title: Logs are sent to a syslog server
+    severity: medium
+    require: '^logging host '
+
+  - id: LOG-02
+    title: Time is synchronised with NTP
+    severity: medium
+    require: '^ntp server '
+
+  - id: LOG-03
+    title: Log messages carry timestamps
+    severity: low
+    require: '^service timestamps log datetime'
+
+  - id: BAN-01
+    title: A login banner warns against unauthorised access
+    severity: low
+    require: '^banner (motd|login)'
+
+  - id: L2-01
+    title: Access ports use PortFast
+    severity: low
+    interfaces: access
+    require_child: '^spanning-tree portfast'
+
+  - id: L2-02
+    title: Access ports have BPDU Guard
+    severity: medium
+    interfaces: access
+    require_child: '^spanning-tree bpduguard enable$'
+
+  - id: L2-03
+    title: Unused ports are shut down
+    severity: medium
+    check: unused_ports_shut
+
+  - id: L2-04
+    title: Trunks carry only the VLANs they need
+    severity: medium
+    check: trunks_restrict_vlans
+
+  - id: L2-05
+    title: User ports are not in VLAN 1
+    severity: medium
+    check: no_access_ports_in_vlan1
+
+  - id: L2-06
+    title: Trunks do not negotiate with DTP
+    severity: medium
+    interfaces: trunk
+    require_child: '^switchport nonegotiate$'
