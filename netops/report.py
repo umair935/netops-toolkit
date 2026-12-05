@@ -9,7 +9,10 @@ from .vlans import VlanReport
 
 
 def _table(headers: list[str], rows: list[list[str]]) -> str:
-    widths = [max(len(str(x)) for x in col) for col in zip(headers, *rows)] if rows else [len(h) for h in headers]
+    if rows:
+        widths = [max(len(str(x)) for x in col) for col in zip(headers, *rows)]
+    else:
+        widths = [len(h) for h in headers]
     fmt = "  ".join(f"{{:<{w}}}" for w in widths)
     out = [fmt.format(*headers).rstrip(), fmt.format(*["-" * w for w in widths])]
     out += [fmt.format(*[str(x) for x in r]).rstrip() for r in rows]
