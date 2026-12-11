@@ -8,6 +8,15 @@ Command-line tools for Cisco IOS switches and routers: audit configurations agai
 
 The audit and VLAN commands work on saved config files, so they run anywhere, including in CI before a change is pushed to a device. The example configs come from the [TUF campus network design](https://github.com/umair935/TUF-Network-Design).
 
+<p align="center"><img src="docs/images/poster.jpg" alt="netops-toolkit overview" width="460"></p>
+
+## Screenshots
+
+<p>
+  <img src="docs/images/01-audit-cisco-configs-against-a-baseline.jpg" alt="Audit Cisco configs against a baseline" width="49%">
+  <img src="docs/images/02-find-vlan-mistakes-before-they-bite.jpg" alt="Find VLAN mistakes before they bite" width="49%">
+</p>
+
 ## Install
 
 ```bash
